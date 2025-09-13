@@ -1,0 +1,105 @@
+@using Data
+@using Services
+@using taskApp.Components.Inputs
+
+@inject IDataService DataService
+
+@rendermode InteractiveServer
+
+<div class="tl_bt">
+
+    <div class="tl_bt_content">
+
+        <div class="tl_bt_body tl_border">
+            <div class="tl_bt_header"> 
+                
+                #@Item.Id 
+
+                <span>
+                    @Item.TaskName
+                </span>
+                
+                <div class="tl_bt_control">
+
+                    @if (User?.IsAssignedToTask(Item.Id) != true) {
+                        <TLButton OnClick="AssignUser" Symbol="👤" Bordered="false"/>
+                    }
+
+                    <TLButton OnClick="AddTask" Symbol="➕" Bordered="false"/>
+                    
+                    @if (!Item.IsRoot()) {
+                        <TLButton OnClick="DeleteTask" Symbol="❌" Bordered="false"/>
+                        @if (!Item.IsGroup()) {
+                            <TLCombobox Items="TaskNode.TaskStatuses" @bind-Value="Item.Status" OnSelect="OnStatusChange"/>
+                        }
+                    }
+
+                </div>
+
+            </div>
+                    
+
+            <div class="tl_user_icon tl_owner_icon" style="color:@Item.Owner.UserColor">
+                @Item.Owner.UserInitals
+            </div>
+
+            @foreach (var user in Item.AssignedUsers) {
+                if (user == null) continue;
+                <div class="tl_user_icon" style="color:@user.UserColor">
+                    @user.UserInitals
+                </div>
+            }
+
+            @ChildContent
+
+            @* <TaskBar Progress="TaskItem.Progress"/> *@
+
+        </div>
+        
+        @if (Item.SubTasks.Count > 0) {
+            <div class="tl_bt_items">
+                @foreach(var subTask in Item.SubTasks) {
+                    <TaskTreeItem @key="subTask.Id" Item="subTask" Parent="this"/>
+                }
+            </div>
+        }
+
+    </div>
+
+</div>
+
+@code{
+    [Parameter] public required TaskNode Item {get; set;}
+
+    [Parameter] public RenderFragment? ChildContent {get; set;}
+    [Parameter] public TaskTreeItem? Parent {get; set;}
+    [CascadingParameter(Name = "User")] public AppUser? User {get; set;}
+
+    private async Task AddTask(){
+        await DataService.CreateChildTaskAsync(Item);
+        Update();
+    }
+
+    private async Task AssignUser(){
+        if (User != null) await DataService.AssignUserToTaskAsync(Item, User);
+    }
+
+    private void DeleteTask(){
+        @* TaskItem.Delete(); *@
+        Update();
+    }
+
+    private async Task OnStatusChange(){
+        await DataService.UpdateAsync();
+        Update();
+    }
+
+    public void Update(){
+        if (Parent is not null) 
+            Parent.Update();
+        else 
+            InvokeAsync(StateHasChanged);
+    }
+    
+
+}    

@@ -1,0 +1,53 @@
+
+@using taskApp.Components.Inputs
+@typeparam TLComboItem
+
+<div class="tl_combo tl_border">
+    <div class="tl_combo_input" @onclick="ToggleDropdown">    
+        @if (Value is null) {
+            <span style="color:#888">@Placeholder</span>
+        } else {
+            <span>@(CaptionExpression(Value))</span>
+        }
+        <TLButton Symbol="▼" Class="tl_combo_btn" Bordered="false"/>
+    </div>
+
+    @if (IsOpen) {
+        <div class="tl_combo_dropdown tl_border" @onmouseleave="OnLeave">
+            @foreach (var item in Items) {
+                <div class="tl_combo_dropdown_item" @onclick="() => SelectItem(item)">
+                    @CaptionExpression(item)
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public List<TLComboItem> Items  {get; set;} = new();
+    [Parameter] public string Placeholder {get; set;} = "";
+
+    [Parameter] public required TLComboItem Value {get; set;}
+    [Parameter] public EventCallback<TLComboItem> ValueChanged {get; set;}
+    [Parameter] public Func<TLComboItem, string> CaptionExpression {get; set;} = x => x?.ToString()??"";
+    [Parameter] public EventCallback OnSelect {get; set;}
+
+    private bool IsOpen { get; set; } = false;
+
+
+    private void ToggleDropdown() {
+        IsOpen = !IsOpen;
+        StateHasChanged();
+    }
+
+    private void OnLeave(){
+        ToggleDropdown();
+    }
+
+    private async Task SelectItem(TLComboItem item) {
+        Value = item;
+        await ValueChanged.InvokeAsync(Value);  
+        if (OnSelect.HasDelegate) await OnSelect.InvokeAsync();
+        ToggleDropdown();
+    }
+}

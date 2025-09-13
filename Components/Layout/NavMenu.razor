@@ -1,0 +1,71 @@
+﻿@implements IDisposable
+
+@inject NavigationManager NavigationManager
+
+<div class="tl_nav">
+    <NavLink class="tl_nav_item" ActiveClass="tl_nav_item_active" href="" Match="NavLinkMatch.All">
+        Home
+    </NavLink>
+
+    <NavLink class="tl_nav_item" ActiveClass="tl_nav_item_active" href="tasktree" >
+        Task tree
+    </NavLink>
+
+    <NavLink class="nav-link" href="auth">
+        Auth Required
+    </NavLink>
+
+    <AuthorizeView>
+        <Authorized>
+            <NavLink class="tl_nav_item" ActiveClass="tl_nav_item_active" href="tasks-view" >
+                Tasks view
+            </NavLink>
+
+            <NavLink class="nav-link" href="Account/Manage">
+                @context.User.Identity?.Name
+            </NavLink>
+
+            <div class="nav-item px-3">
+                <form action="Account/Logout" method="post">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="ReturnUrl" value="@currentUrl" />
+                    <button type="submit" class="nav-link">
+                        <span class="bi bi-arrow-bar-left-nav-menu" aria-hidden="true"></span> Logout
+                    </button>
+                </form>
+            </div>
+
+        </Authorized>
+
+        <NotAuthorized>
+            <NavLink class="nav-link" href="Account/Register">
+                Register
+            </NavLink>
+            <NavLink class="nav-link" href="Account/Login">
+                Login
+            </NavLink>
+        </NotAuthorized>
+    </AuthorizeView>
+</div>
+
+
+@code {
+    private string? currentUrl;
+
+    protected override void OnInitialized()
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+}

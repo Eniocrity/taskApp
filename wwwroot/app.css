@@ -1,0 +1,331 @@
+:root {
+    color-scheme: dark;
+    --tl_main_clr  : #F5F5F5;
+    --tl_main_clr  : #282c34;
+    
+    --tl_textcolor : black;
+    --tl_textcolor : #abb2bf;
+
+    --tl_gray_lt   : #E2E2E2;
+    --tl_gray_lt   : #373d47;
+
+    --tl_gray      : #BBB;
+    --tl_highlight : #58F;
+
+    --tl_border_width : 1px;
+    --tl_border_color : #99A;
+    --tl_border       : var(--tl_border_width) solid var(--tl_border_color);
+
+    --tl_tt_gap : 40px;
+    --tl_tt_line_top       : calc((var(--tl_tt_gap) + var(--tl_border_width)) * -1);
+    --tl_tt_line_width     : 10px;
+    --tl_tt_line_left_base : calc(var(--tl_tt_line_width) * -1);
+    --tl_tt_line_left      : calc(var(--tl_tt_line_left_base) - var(--tl_border_width));
+
+    --tl_tt_stage_gap : 40px;
+}
+
+html, body {
+    font-family      : 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    height           : 100%;
+    margin           : 0;
+    background-color : var(--tl_main_clr);
+    color            : var(--tl_textcolor);
+}
+
+p, h1, h2, h3, h4, h5, h6 {
+    margin: 0;
+}
+
+/* #region boxes */
+.box_h {
+    display        : flex;
+    flex-direction : row;
+}
+
+.box_v {
+    display        : flex;
+    flex-direction : column;
+}
+
+.box_c {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.box_fill {flex: 1;}
+.box_fixed {flex: 0 0;}
+
+.tl_border {
+    border: var(--tl_border);
+}
+/* #endregion */
+
+
+/* #region main */
+.tl_main_layout {
+    display        : flex;
+    flex-direction : row;
+    height         : 100%;
+    width          : 100%;
+    overflow       : hidden;
+}
+
+.tl_main_content {
+    display  : flex;
+    flex     : 1;
+    padding  : 0 0 5px;
+    overflow : hidden;
+    flex-direction : column;
+}
+
+.tl_main_navigation {
+    overflow-x : hidden;
+    overflow-y : auto;
+    display    : flex;
+    min-width  : max-content;
+}
+/* #endregion */
+
+
+/* #region button */
+.tl_btn{
+    display          : flex;
+    flex-direction   : row;
+    align-items      : center;
+    padding          : 0;
+    transition       : .3s;
+    box-sizing       : border-box;
+    overflow         : hidden;
+    background-color : transparent;
+    user-select      : none;
+    cursor           : pointer;
+}
+
+.tl_btn_noborder{border: none;}
+.tl_btn_icon {
+    display         : flex;
+    align-items     : center;
+    justify-content : center;
+    font-family     : "Arial Unicode MS", "Segoe UI Symbol", sans-serif;
+    transition      : .3s ease-out;
+    color           : var(--tl_textcolor);
+}
+.tl_btn:hover{
+    color: var(--tl_highlight);
+    border-color : 1px solid var(--tl_highlight);
+}
+.tl_btn:hover span {
+    color: var(--tl_highlight);
+}
+/* #endregion */
+
+
+/* #region navigation */
+.tl_nav {
+    display        : flex;
+    flex-direction : column;
+    padding        : 10px 0 10px 10px;
+    border-right   : 3px solid var(--tl_gray_lt);
+    row-gap        : 10px;
+    flex           : 1;
+}
+
+.tl_nav_item {
+    padding         : 5px 20px;
+    text-decoration : none;
+    position        : relative;
+    transition      : .3s ease-out;
+    color           : var(--tl_textcolor);
+    &:hover{
+        background-color: #BDF;
+    }
+}
+
+.tl_nav_item_active::after {
+    content      : '';
+    position     : absolute;
+    right        : 0;
+    top          : 0;
+    height       : 100%;
+    border-right : 2px solid var(--tl_highlight);
+}
+/* #endregion */
+
+
+/* #region task tree */
+.tl_task_board{
+    display  : flex;
+    flex     : 1;
+    gap      : var(--tl_tt_gap);
+    overflow : auto;
+    flex-direction : column;
+}
+
+.tl_bt {
+    display        : flex;
+    flex-direction : row;
+    
+    /* ~vertical */
+    &:not(:last-child) > .tl_bt_content::before{
+        content     : "";
+        position    : absolute;
+        left        : var(--tl_tt_line_left_base);
+        top         : var(--tl_tt_line_top);
+        height      : calc(100% + var(--tl_tt_gap) + var(--tl_border_width));
+        border-left : var(--tl_border);
+    }
+
+    /* ~verical last */
+    &:last-child > .tl_bt_content > .tl_bt_body::before{
+        content: "";
+        left        : var(--tl_tt_line_left);
+        top         : var(--tl_tt_line_top);
+        height      : calc(50% + var(--tl_border_width) + var(--tl_tt_gap));
+        border-left : var(--tl_border);
+    }
+}
+
+.tl_bt_content{
+    display        : flex;
+    flex-direction : column;
+    gap            : var(--tl_tt_gap);
+    margin-left    : var(--tl_tt_stage_gap);
+    width          : fit-content;
+    position       : relative;
+}
+
+
+.tl_bt_header{
+    display        : flex;
+    flex-direction : row;
+    flex           : 0;
+    align-items    : center;
+    gap            : 10px;
+    padding: 3px;
+
+    & > span {
+        overflow      : hidden;
+        text-overflow : ellipsis;
+        white-space   : nowrap;
+        flex          : 1;
+    }
+}
+
+.tl_bt_control{
+    display        : flex;
+    flex-direction : row;
+    gap            : 3px;
+    align-items    : center;
+    margin-left    : auto;
+}
+
+.tl_bt_items{
+    display        : flex;
+    flex-direction : column;
+    flex           : 1;
+    gap            : var(--tl_tt_gap);
+}
+
+.tl_bt_body{
+    display        : flex;
+    flex-direction : row;
+    padding        : 3px 5px 8px;
+    position       : relative;
+    border-radius  : 5px;
+    gap            : 3px;
+    align-items    : center;
+    &::before{
+        content       : "";
+        position      : absolute;
+        left          : var(--tl_tt_line_left);
+        top           : calc(50% - var(--tl_border_width));
+        width         : var(--tl_tt_line_width);
+        border-bottom : var(--tl_border);
+    }
+}
+
+.tl_bt_bar{
+    display        : flex;
+    flex-direction : row;
+    border-radius  : 5px;
+    overflow       : hidden;
+    position       : relative;
+    gap            : 5px;
+    cursor         : pointer;
+    padding        : 2px;
+    border-radius  : 5px;
+    height         : 13px;
+    align-items    : center;
+}
+
+.tl_bt_bar_detail{
+    display        : flex;
+    flex-direction : row;
+    gap            : 5px;
+    overflow       : hidden;
+    padding        : 3px;
+    border         : 1px solid;
+    border-radius  : 5px;
+}
+.tl_bt_bar_item {
+    height : 5px;
+}
+/* #endregion */
+
+
+/* #region user icons */
+.tl_user_icon {
+    border-radius   : 50%;
+    display         : flex;
+    align-items     : center;
+    justify-content : center;
+    border : 1px solid white;
+    aspect-ratio: 1/1;
+    min-width: 30px;
+    &.tl_owner_icon {
+        border : 3px solid rgb(89, 145, 250);
+    }
+}
+/* #endregion */
+
+
+/* #region combo */
+.tl_combo {
+    position  : relative;
+    min-width : 50px;
+    padding   : 0 5px;
+}
+.tl_combo_input {
+    display     : flex;
+    align-items : center;
+    overflow    : hidden;
+    gap         : 5px;
+}
+.tl_combo_btn {
+    margin-left: auto;
+}
+
+.tl_combo_dropdown{
+    display        : flex;
+    flex-direction : column;
+    position       : absolute;
+    top            : 100%;
+    left           : 0;
+    right          : 0;
+    z-index        : 100;
+    background     : var(--tl_main_clr);
+    max-height     : 300px;
+    min-width      : fit-content;
+    overflow-y     : auto;
+    padding        : 3px;
+    .tl_combo_dropdown_item{
+        transition: .3s ease-out; cursor: pointer;
+        &:hover{
+            color: var(--tl_highlight);
+            background-color: #BDF;
+        }
+    }
+}
+/* #endregion */

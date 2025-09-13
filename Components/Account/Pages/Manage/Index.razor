@@ -1,0 +1,72 @@
+﻿@page "/Account/Manage"
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Identity
+@using taskApp.Data
+
+@inject UserManager<AppUser> UserManager
+@inject SignInManager<AppUser> SignInManager
+@inject IdentityUserAccessor UserAccessor
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>Profile</PageTitle>
+
+<h3>Profile</h3>
+<StatusMessage />
+
+<div class="row">
+    <div class="col-md-6">
+        <EditForm Model="Input" FormName="profile" OnValidSubmit="OnValidSubmitAsync" method="post">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert" />
+
+            <div class="form-floating mb-3">
+                <InputText type="text" @bind-Value="@Input.Username" class="form-control" placeholder="Please choose your username."/>
+                <label for="username" class="form-label">
+                    Username
+                </label>
+            </div>
+
+            <button type="submit" class="w-100 btn btn-lg btn-primary">Save</button>
+        </EditForm>
+                <button style="width:20px; height:20px; background:red" @onclick="()=>{Console.WriteLine(Input.Username);}">123</button>
+    </div>
+</div>
+
+@code {
+    private AppUser user = default!;
+    private string? username;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private InputModel Input { get; set; } = new();
+
+    protected override async Task OnInitializedAsync() {
+        user     = await UserAccessor.GetRequiredUserAsync(HttpContext);
+        username = await UserManager.GetUserNameAsync(user);
+        Input.Username = username;
+    }
+
+    private async Task OnValidSubmitAsync() {
+            Console.WriteLine($">>>>>>>> {Input.Username}");
+        if (Input.Username != username) {
+            var result = await UserManager.SetUserNameAsync(user, Input.Username);
+            if (!result.Succeeded) {
+                RedirectManager.RedirectToCurrentPageWithStatus("Error: Failed to set username.", HttpContext);
+                return;
+            }
+        }
+        username = Input.Username; 
+
+        await SignInManager.RefreshSignInAsync(user);
+        RedirectManager.RedirectToCurrentPageWithStatus("Your profile has been updated", HttpContext);
+    }
+
+    private sealed class InputModel {
+        [Required]
+        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 4)]
+        [Display(Name = "Username")]
+        public string Username { get; set; } = "";
+    }
+}

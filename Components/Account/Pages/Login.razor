@@ -1,0 +1,115 @@
+﻿@page "/Account/Login"
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@using taskApp.Data
+
+@inject SignInManager<AppUser> SignInManager
+@inject ILogger<Login> Logger
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>Log in</PageTitle>
+
+<h1>Log in</h1>
+
+<div class="row">
+    <div class="col-md-4">
+        
+        <StatusMessage Message="@Message" />
+
+        <EditForm Model="Input" method="post" OnValidSubmit="LoginUser" FormName="login">
+            <DataAnnotationsValidator />
+            <h2>Use a local account to log in.</h2>
+            <hr />
+
+            <ValidationSummary class="text-danger" role="alert" />
+
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.Username"
+                    class         = "form-control"
+                    autocomplete  = "username"
+                    aria-required = "true"
+                    placeholder   = "username"
+                />
+
+                <label for="username">
+                    Username
+                </label>
+
+                <ValidationMessage For="() => Input.Username" class="text-danger" />
+            </div>
+
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.Password"
+                    type          = "password"                    
+                    class         = "form-control"
+                    autocomplete  = "current-password"
+                    aria-required = "true"
+                    placeholder   = "password"
+                />
+                
+                <label for="password">
+                    Password
+                </label>
+
+                <ValidationMessage For="() => Input.Password" class="text-danger" />
+            </div>
+
+            <div class="checkbox mb-3">
+                <label>
+                    <InputCheckbox @bind-Value="Input.RememberMe" />
+                    Remember me
+                </label>
+            </div>
+
+            <div>
+                <button type="submit" class="w-100 btn btn-lg btn-primary">Log in</button>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private IEnumerable<IdentityError>? identityErrors;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = new();
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private string? Message => identityErrors is null ? null : $"Error: {string.Join(", ", identityErrors.Select(error => error.Description))}";
+
+    public async Task LoginUser(EditContext editContext) {
+        var result = await SignInManager.PasswordSignInAsync(Input.Username, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+
+        if (result.Succeeded) {
+            Logger.LogInformation("User logged in.");
+            RedirectManager.RedirectTo(ReturnUrl ?? "/");
+            return;
+        }
+
+        if (result.IsLockedOut) {
+            Logger.LogWarning("User account locked out.");
+            RedirectManager.RedirectTo("Account/Lockout");
+            return;
+        }
+
+        identityErrors = new[] { new IdentityError { Description = "Invalid login attempt." } };
+    }
+
+    private sealed class InputModel {
+        [Required]
+        [Display(Name = "Username")]
+        public string Username { get; set; } = "";
+
+        [Required]
+        [DataType(DataType.Password)]
+        [Display(Name = "Password")]
+        public string Password { get; set; } = "";
+
+        [Display(Name = "Remember me?")]
+        public bool RememberMe { get; set; }
+    }
+}

@@ -1,0 +1,22 @@
+<button 
+    class='tl_btn @Class @(Bordered ? "tl_border" : "tl_btn_noborder")' 
+    @onclick="OnClick"
+    style="width: @Width; height: @Height"
+>
+    @Caption
+    @if(Symbol is not null) {
+        <span class="tl_btn_icon">
+            @(Symbol+"\uFE0E")
+        </span>
+    }
+</button>
+
+@code{
+    [Parameter] public string? Caption   {get; set;}
+    [Parameter] public string? Symbol    {get; set;}
+    [Parameter] public EventCallback OnClick {get; set;}
+    [Parameter] public string Class  {get; set;} = "";
+    [Parameter] public bool Bordered {get; set;} = true;
+    [Parameter] public string Width  {get; set;} = "fit-content";
+    [Parameter] public string Height {get; set;} = "fit-content";
+}

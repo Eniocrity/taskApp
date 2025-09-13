@@ -1,0 +1,51 @@
+@page "/tasks-view"
+@using Data
+@using Services
+@using taskApp.Components.TasksControls
+@using Microsoft.AspNetCore.Authorization
+
+@inject IDataService DataService
+
+@attribute [Authorize]
+
+@rendermode InteractiveServer
+
+
+
+
+<div class="box_c" style="flex:1">
+    <button @onclick="AddRootTask" style="width:50px; height:50px">➕</button>
+</div>
+<div class="tl_task_board">
+    <CascadingValue Value="@User" Name="User">
+        @foreach (var task in RootTasks) {
+            <TaskTreeItem Item="@task"/>
+        }
+    </CascadingValue>
+</div>
+
+
+@code {
+
+    protected override async Task OnAfterRenderAsync(bool firstRender) {
+        if (firstRender) await LoadData();
+    }
+
+    private AppUser? User = new();
+    private List<TaskNode> RootTasks = new();
+
+    private async Task LoadData(){    
+        User = await DataService.GetCurrentUserAsync();
+        RootTasks = await DataService.GetRootTasksAsync();
+        Console.WriteLine($"RootTasks=[{RootTasks.Count}]");
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task AddRootTask(){
+        var task = await DataService.CreateRootTaskAsync();
+        if (task == null) return;
+        RootTasks.Add(task);
+        await InvokeAsync(StateHasChanged);
+    }
+}
+

@@ -1,0 +1,25 @@
+@using Data
+@using Components.Inputs
+
+@* <div class="tl_bt_bar" @onclick=OnDetail>
+    @foreach(var pair in Progress.Statuses){
+        var percent = Progress.GetPercent(pair.Key);
+        var color   = WorkTask.GetStatusColor(pair.Key);
+        var width   = $"width:{percent}%;";
+        if (detail) {
+            <div class="tl_bt_bar_detail" title="@pair.Value (@percent%)" style="@width; border-color:@color">
+                @for(var i=0; i<pair.Value; i++) {
+                    <div class="tl_bt_bar_item" style="background:@color; flex:1" />
+                }
+            </div>
+        } else {
+            <div class="tl_bt_bar_item" title="@pair.Value (@percent%)" style="background:@color; @width"/>
+        }
+    }
+</div> *@
+
+@code{
+    @* [Parameter] public required TLStatusProgress Progress {get; set;}
+    private bool detail = false;
+    private void OnDetail(){detail = !detail;} *@
+}
